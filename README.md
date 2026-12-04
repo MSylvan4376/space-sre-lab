@@ -321,7 +321,9 @@ error-budget consumption, alert activation, and recovery.
 - 42 passing alert behavioral assertions
 - Successful Prometheus configuration validation
 - Deterministic rule generation verified using SHA-256
-- GitHub Actions reliability validation workflow configured
+- GitHub Actions reliability validation workflow passed
+- Three successful GitHub-hosted CI runs
+- Post-merge validation passed on main (c9446f5) in 33 seconds
 
 ### Safety Controls
 
@@ -339,9 +341,8 @@ Full results and captured Prometheus data:
 [Validation Evidence](evidence/slo-validation/README.md).
 
 > Testing was conducted in a controlled local engineering lab.
-> Sustained 30-day production SLO compliance, external alert
-> notification delivery, and GitHub-hosted CI execution remain
-> unverified.
+> Sustained 30-day production SLO compliance and external alert
+> notification delivery remain unverified.
 
 ---
 ## 🧰 Operations (Runbooks & Postmortems)

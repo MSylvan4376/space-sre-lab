@@ -221,7 +221,7 @@ Related operational documentation:
 
 ## Follow-Up Actions
 
-- Verify the reliability workflow on GitHub-hosted CI.
+- [x] Verify the reliability workflow on GitHub-hosted CI (completed: three successful runs, including main at `c9446f5`).
 - Validate external alert notification delivery.
 - Validate reliability behavior in a deployed Kubernetes environment.
 - Collect sustained measurements before claiming 30-day SLO compliance.

@@ -58,7 +58,7 @@ through controlled local reliability testing.
 - Both 5-minute burn rates recovered to 0.00x.
 - Fast-burn alerts fired and returned to inactive.
 - Automated configuration generation and drift detection.
-- GitHub Actions reliability validation workflow configured.
+- GitHub Actions reliability validation workflow passed.
 
 See [SLO Validation Evidence](../evidence/slo-validation/README.md)
 for measured results and captured Prometheus data.
@@ -71,5 +71,6 @@ engineering lab, not commercial production commitments.
 Local testing validates the reliability mechanisms but does not
 establish sustained 30-day SLO compliance.
 
-GitHub-hosted CI execution and external alert notification
-delivery remain unverified.
+GitHub-hosted CI passed on the pull request and on main.
+Post-merge validation completed in 33 seconds at commit c9446f5.
+External alert notification delivery remains unverified.

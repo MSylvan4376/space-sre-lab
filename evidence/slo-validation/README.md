@@ -43,8 +43,12 @@ historical failures.
 - Successful Prometheus configuration validation.
 - Successful recording and alert rule test suites.
 - Reproducible generated configuration verified using SHA-256.
-- GitHub Actions reliability validation workflow configured.
-- GitHub-hosted workflow execution pending verification.
+- GitHub Actions reliability validation workflow passed.
+- GitHub-hosted CI run #1: pull request opened, passed in 31 seconds.
+- GitHub-hosted CI run #2: dependency upgrade, passed in 35 seconds.
+- GitHub-hosted CI run #3: main branch, passed in 33 seconds.
+- Validated merge commit: `c9446f5`.
+- [GitHub Actions workflow history](https://github.com/MSylvan4376/space-sre-lab/actions/workflows/reliability-ci.yml)
 
 ## Evidence Files
 

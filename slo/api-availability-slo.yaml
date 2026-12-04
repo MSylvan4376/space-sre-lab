@@ -1,0 +1,38 @@
+service: groundstation-api
+
+slo:
+  objective: 0.995
+  window: 30d
+  error_budget: 0.005
+
+  indicator:
+    type: availability
+    request_metric: http_requests_total
+    failure_status_pattern: "5.."
+    excluded_endpoints:
+      - /healthz
+      - /livez
+      - /metrics
+      - /load/cpu
+    no_traffic: insufficient_data
+
+alerting:
+  strategy: multi_window_multi_burn_rate
+
+  fast_burn:
+    severity: page
+    burn_rate: 14.4
+    long_window: 1h
+    short_window: 5m
+
+  medium_burn:
+    severity: page
+    burn_rate: 6
+    long_window: 6h
+    short_window: 30m
+
+  slow_burn:
+    severity: ticket
+    burn_rate: 1
+    long_window: 3d
+    short_window: 6h

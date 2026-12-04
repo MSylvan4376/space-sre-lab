@@ -50,10 +50,6 @@ For the Kubernetes exercise, sustained concurrent requests were sent to:
 /load/cpu?seconds=10
 ```
 
-Now paste this:
-
-````markdown
-```
 
 The load was maintained for approximately three minutes.
 

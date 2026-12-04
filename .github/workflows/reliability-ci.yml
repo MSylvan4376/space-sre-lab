@@ -1,0 +1,73 @@
+name: SRE Reliability CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reliability-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install application and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r groundstation-api/requirements-dev.txt
+          python -m pip check
+
+      - name: Run API unit tests
+        working-directory: groundstation-api
+        run: python -m pytest tests/ -v
+
+      - name: Regenerate SLO recording rules
+        run: python scripts/generate_slo_rules.py
+
+      - name: Regenerate alert tests
+        run: python scripts/generate_alert_tests.py
+
+      - name: Check generated configuration drift
+        run: |
+          git diff --exit-code -- \
+            observability/prometheus/rules/groundstation-slo-rules.yml \
+            observability/prometheus/tests/alert-rules.test.yml
+
+      - name: Validate Prometheus configuration
+        run: |
+          docker run --rm \
+            -v "$PWD/observability/prometheus:/etc/prometheus:ro" \
+            --entrypoint /bin/promtool \
+            prom/prometheus:v3.5.0 \
+            check config /etc/prometheus/prometheus.yml
+
+      - name: Test Prometheus recording rules
+        run: |
+          docker run --rm \
+            -v "$PWD/observability/prometheus:/etc/prometheus:ro" \
+            -w /etc/prometheus/tests \
+            --entrypoint /bin/promtool \
+            prom/prometheus:v3.5.0 \
+            test rules recording-rules.test.yml
+
+      - name: Test Prometheus alert rules
+        run: |
+          docker run --rm \
+            -v "$PWD/observability/prometheus:/etc/prometheus:ro" \
+            -w /etc/prometheus/tests \
+            --entrypoint /bin/promtool \
+            prom/prometheus:v3.5.0 \
+            test rules alert-rules.test.yml

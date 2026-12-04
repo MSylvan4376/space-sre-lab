@@ -1,51 +1,87 @@
 groups:
-  - name: groundstation-api-slo
+  - name: groundstation-slo-alerting
+    interval: 30s
     rules:
-      # Example: error rate SLI (5xx / all requests)
-      - record: job:groundstation:error_ratio5m
+      - alert: GroundstationAvailabilityFastBurn
         expr: |
-          sum(rate(http_requests_total{service="groundstation-api",status=~"5.."}[5m]))
-          /
-          sum(rate(http_requests_total{service="groundstation-api"}[5m]))
-
-      # Fast burn: high error ratio for short window (page)
-      - alert: GroundstationHighErrorRateFastBurn
-        expr: job:groundstation:error_ratio5m > 0.02
-        for: 5m
+          (groundstation:availability_burn_rate:1h > 14.4)
+          and
+          (groundstation:availability_burn_rate:5m > 14.4)
         labels:
           severity: page
           service: groundstation-api
+          slo: availability
         annotations:
-          summary: "Fast burn: elevated 5xx error ratio"
-          description: "Error ratio > 2% for 5m. Investigate deployment, upstream deps, or resource pressure."
+          summary: "Rapid availability error budget consumption"
+          description: "Availability burn rate exceeds 14.4x across both the 1h and 5m windows."
+          runbook: "runbooks/groundstation-outage.md"
 
-      # Slow burn: sustained but lower-level errors (ticket)
-      - alert: GroundstationHighErrorRateSlowBurn
-        expr: job:groundstation:error_ratio5m > 0.005
-        for: 30m
-        labels:
-          severity: ticket
-          service: groundstation-api
-        annotations:
-          summary: "Slow burn: sustained elevated 5xx error ratio"
-          description: "Error ratio > 0.5% for 30m. Investigate trends, capacity, and recent changes."
-
-  - name: groundstation-api-performance
-    rules:
-      # Latency p95 (example) — depends on histogram bucket naming in your app
-      - record: job:groundstation:latency_p95_5m
+      - alert: GroundstationAvailabilityMediumBurn
         expr: |
-          histogram_quantile(
-            0.95,
-            sum(rate(http_request_duration_seconds_bucket{service="groundstation-api"}[5m])) by (le)
-          )
+          (groundstation:availability_burn_rate:6h > 6)
+          and
+          (groundstation:availability_burn_rate:30m > 6)
+        labels:
+          severity: page
+          service: groundstation-api
+          slo: availability
+        annotations:
+          summary: "Sustained availability error budget consumption"
+          description: "Availability burn rate exceeds 6x across both the 6h and 30m windows."
+          runbook: "runbooks/groundstation-outage.md"
 
-      - alert: GroundstationLatencyP95High
-        expr: job:groundstation:latency_p95_5m > 0.75
-        for: 10m
+      - alert: GroundstationAvailabilitySlowBurn
+        expr: |
+          (groundstation:availability_burn_rate:3d > 1)
+          and
+          (groundstation:availability_burn_rate:6h > 1)
         labels:
           severity: ticket
           service: groundstation-api
+          slo: availability
         annotations:
-          summary: "High latency p95"
-          description: "p95 latency > 750ms for 10m. Check saturation, CPU throttling, or downstream timeouts."
+          summary: "Persistent availability error budget consumption"
+          description: "Availability burn rate exceeds 1x across both the 3d and 6h windows."
+          runbook: "runbooks/incident-response.md"
+
+      - alert: GroundstationLatencyFastBurn
+        expr: |
+          (groundstation:latency_burn_rate:1h > 14.4)
+          and
+          (groundstation:latency_burn_rate:5m > 14.4)
+        labels:
+          severity: page
+          service: groundstation-api
+          slo: latency
+        annotations:
+          summary: "Rapid latency error budget consumption"
+          description: "Latency burn rate exceeds 14.4x across both the 1h and 5m windows."
+          runbook: "runbooks/high-latency-groundstation.md"
+
+      - alert: GroundstationLatencyMediumBurn
+        expr: |
+          (groundstation:latency_burn_rate:6h > 6)
+          and
+          (groundstation:latency_burn_rate:30m > 6)
+        labels:
+          severity: page
+          service: groundstation-api
+          slo: latency
+        annotations:
+          summary: "Sustained latency error budget consumption"
+          description: "Latency burn rate exceeds 6x across both the 6h and 30m windows."
+          runbook: "runbooks/high-latency-groundstation.md"
+
+      - alert: GroundstationLatencySlowBurn
+        expr: |
+          (groundstation:latency_burn_rate:3d > 1)
+          and
+          (groundstation:latency_burn_rate:6h > 1)
+        labels:
+          severity: ticket
+          service: groundstation-api
+          slo: latency
+        annotations:
+          summary: "Persistent latency error budget consumption"
+          description: "Latency burn rate exceeds 1x across both the 3d and 6h windows."
+          runbook: "runbooks/high-latency-groundstation.md"

@@ -1,0 +1,217 @@
+{
+    "status": "success",
+    "data": {
+        "groups": [
+            {
+                "name": "groundstation-slo-alerting",
+                "file": "/etc/prometheus/rules/groundstation-alerts.yml",
+                "rules": [
+                    {
+                        "state": "inactive",
+                        "name": "GroundstationAvailabilityFastBurn",
+                        "query": "(groundstation:availability_burn_rate:1h > 14.4) and (groundstation:availability_burn_rate:5m > 14.4)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "page",
+                            "slo": "availability"
+                        },
+                        "annotations": {
+                            "description": "Availability burn rate exceeds 14.4x across both the 1h and 5m windows.",
+                            "runbook": "runbooks/groundstation-outage.md",
+                            "summary": "Rapid availability error budget consumption"
+                        },
+                        "alerts": [],
+                        "health": "ok",
+                        "evaluationTime": 0.000958833,
+                        "lastEvaluation": "2026-12-04T05:19:11.088029926Z",
+                        "type": "alerting"
+                    },
+                    {
+                        "state": "firing",
+                        "name": "GroundstationAvailabilityMediumBurn",
+                        "query": "(groundstation:availability_burn_rate:6h > 6) and (groundstation:availability_burn_rate:30m > 6)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "page",
+                            "slo": "availability"
+                        },
+                        "annotations": {
+                            "description": "Availability burn rate exceeds 6x across both the 6h and 30m windows.",
+                            "runbook": "runbooks/groundstation-outage.md",
+                            "summary": "Sustained availability error budget consumption"
+                        },
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "GroundstationAvailabilityMediumBurn",
+                                    "service": "groundstation-api",
+                                    "severity": "page",
+                                    "slo": "availability"
+                                },
+                                "annotations": {
+                                    "description": "Availability burn rate exceeds 6x across both the 6h and 30m windows.",
+                                    "runbook": "runbooks/groundstation-outage.md",
+                                    "summary": "Sustained availability error budget consumption"
+                                },
+                                "state": "firing",
+                                "activeAt": "2026-12-04T04:53:04.788672489Z",
+                                "value": "2.500644232242047e+01"
+                            }
+                        ],
+                        "health": "ok",
+                        "evaluationTime": 0.001269375,
+                        "lastEvaluation": "2026-12-04T05:19:11.089001217Z",
+                        "type": "alerting"
+                    },
+                    {
+                        "state": "firing",
+                        "name": "GroundstationAvailabilitySlowBurn",
+                        "query": "(groundstation:availability_burn_rate:3d > 1) and (groundstation:availability_burn_rate:6h > 1)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "ticket",
+                            "slo": "availability"
+                        },
+                        "annotations": {
+                            "description": "Availability burn rate exceeds 1x across both the 3d and 6h windows.",
+                            "runbook": "runbooks/incident-response.md",
+                            "summary": "Persistent availability error budget consumption"
+                        },
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "GroundstationAvailabilitySlowBurn",
+                                    "service": "groundstation-api",
+                                    "severity": "ticket",
+                                    "slo": "availability"
+                                },
+                                "annotations": {
+                                    "description": "Availability burn rate exceeds 1x across both the 3d and 6h windows.",
+                                    "runbook": "runbooks/incident-response.md",
+                                    "summary": "Persistent availability error budget consumption"
+                                },
+                                "state": "firing",
+                                "activeAt": "2026-12-04T04:53:04.788672489Z",
+                                "value": "2.5006442322420472e+01"
+                            }
+                        ],
+                        "health": "ok",
+                        "evaluationTime": 0.000707333,
+                        "lastEvaluation": "2026-12-04T05:19:11.090353134Z",
+                        "type": "alerting"
+                    },
+                    {
+                        "state": "inactive",
+                        "name": "GroundstationLatencyFastBurn",
+                        "query": "(groundstation:latency_burn_rate:1h > 14.4) and (groundstation:latency_burn_rate:5m > 14.4)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "page",
+                            "slo": "latency"
+                        },
+                        "annotations": {
+                            "description": "Latency burn rate exceeds 14.4x across both the 1h and 5m windows.",
+                            "runbook": "runbooks/high-latency-groundstation.md",
+                            "summary": "Rapid latency error budget consumption"
+                        },
+                        "alerts": [],
+                        "health": "ok",
+                        "evaluationTime": 0.0003395,
+                        "lastEvaluation": "2026-12-04T05:19:11.091071509Z",
+                        "type": "alerting"
+                    },
+                    {
+                        "state": "firing",
+                        "name": "GroundstationLatencyMediumBurn",
+                        "query": "(groundstation:latency_burn_rate:6h > 6) and (groundstation:latency_burn_rate:30m > 6)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "page",
+                            "slo": "latency"
+                        },
+                        "annotations": {
+                            "description": "Latency burn rate exceeds 6x across both the 6h and 30m windows.",
+                            "runbook": "runbooks/high-latency-groundstation.md",
+                            "summary": "Sustained latency error budget consumption"
+                        },
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "GroundstationLatencyMediumBurn",
+                                    "service": "groundstation-api",
+                                    "severity": "page",
+                                    "slo": "latency"
+                                },
+                                "annotations": {
+                                    "description": "Latency burn rate exceeds 6x across both the 6h and 30m windows.",
+                                    "runbook": "runbooks/high-latency-groundstation.md",
+                                    "summary": "Sustained latency error budget consumption"
+                                },
+                                "state": "firing",
+                                "activeAt": "2026-12-04T04:58:34.788672489Z",
+                                "value": "1.250322116121022e+01"
+                            }
+                        ],
+                        "health": "ok",
+                        "evaluationTime": 0.000642791,
+                        "lastEvaluation": "2026-12-04T05:19:11.091420717Z",
+                        "type": "alerting"
+                    },
+                    {
+                        "state": "firing",
+                        "name": "GroundstationLatencySlowBurn",
+                        "query": "(groundstation:latency_burn_rate:3d > 1) and (groundstation:latency_burn_rate:6h > 1)",
+                        "duration": 0,
+                        "keepFiringFor": 0,
+                        "labels": {
+                            "service": "groundstation-api",
+                            "severity": "ticket",
+                            "slo": "latency"
+                        },
+                        "annotations": {
+                            "description": "Latency burn rate exceeds 1x across both the 3d and 6h windows.",
+                            "runbook": "runbooks/high-latency-groundstation.md",
+                            "summary": "Persistent latency error budget consumption"
+                        },
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "GroundstationLatencySlowBurn",
+                                    "service": "groundstation-api",
+                                    "severity": "ticket",
+                                    "slo": "latency"
+                                },
+                                "annotations": {
+                                    "description": "Latency burn rate exceeds 1x across both the 3d and 6h windows.",
+                                    "runbook": "runbooks/high-latency-groundstation.md",
+                                    "summary": "Persistent latency error budget consumption"
+                                },
+                                "state": "firing",
+                                "activeAt": "2026-12-04T04:58:04.788672489Z",
+                                "value": "1.2503221161210243e+01"
+                            }
+                        ],
+                        "health": "ok",
+                        "evaluationTime": 0.000608208,
+                        "lastEvaluation": "2026-12-04T05:19:11.092074217Z",
+                        "type": "alerting"
+                    }
+                ],
+                "interval": 30,
+                "limit": 0,
+                "evaluationTime": 0.004820833,
+                "lastEvaluation": "2026-12-04T05:19:11.087868384Z"
+            }
+        ]
+    }
+}

@@ -1,0 +1,317 @@
+rule_files:
+  - ../rules/groundstation-alerts.yml
+
+evaluation_interval: 30s
+
+tests:
+  # GroundstationAvailabilityFastBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:availability_burn_rate:1h'
+        values: '0 28.8 0 28.8 0 14.4 28.8'
+      - series: 'groundstation:availability_burn_rate:5m'
+        values: '0 0 28.8 28.8 0 14.4 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: groundstation-api
+              slo: availability
+            exp_annotations:
+              summary: "Rapid availability error budget consumption"
+              description: "Availability burn rate exceeds 14.4x across both the 1h and 5m windows."
+              runbook: "runbooks/groundstation-outage.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+  # GroundstationAvailabilityMediumBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:availability_burn_rate:6h'
+        values: '0 12 0 12 0 6 12'
+      - series: 'groundstation:availability_burn_rate:30m'
+        values: '0 0 12 12 0 6 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: groundstation-api
+              slo: availability
+            exp_annotations:
+              summary: "Sustained availability error budget consumption"
+              description: "Availability burn rate exceeds 6x across both the 6h and 30m windows."
+              runbook: "runbooks/groundstation-outage.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+  # GroundstationAvailabilitySlowBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:availability_burn_rate:3d'
+        values: '0 2 0 2 0 1 2'
+      - series: 'groundstation:availability_burn_rate:6h'
+        values: '0 0 2 2 0 1 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: availability
+            exp_annotations:
+              summary: "Persistent availability error budget consumption"
+              description: "Availability burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/incident-response.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+  # GroundstationLatencyFastBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:latency_burn_rate:1h'
+        values: '0 28.8 0 28.8 0 14.4 28.8'
+      - series: 'groundstation:latency_burn_rate:5m'
+        values: '0 0 28.8 28.8 0 14.4 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: groundstation-api
+              slo: latency
+            exp_annotations:
+              summary: "Rapid latency error budget consumption"
+              description: "Latency burn rate exceeds 14.4x across both the 1h and 5m windows."
+              runbook: "runbooks/high-latency-groundstation.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+  # GroundstationLatencyMediumBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:latency_burn_rate:6h'
+        values: '0 12 0 12 0 6 12'
+      - series: 'groundstation:latency_burn_rate:30m'
+        values: '0 0 12 12 0 6 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: groundstation-api
+              slo: latency
+            exp_annotations:
+              summary: "Sustained latency error budget consumption"
+              description: "Latency burn rate exceeds 6x across both the 6h and 30m windows."
+              runbook: "runbooks/high-latency-groundstation.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+  # GroundstationLatencySlowBurn
+  - interval: 30s
+    input_series:
+      - series: 'groundstation:latency_burn_rate:3d'
+        values: '0 2 0 2 0 1 2'
+      - series: 'groundstation:latency_burn_rate:6h'
+        values: '0 0 2 2 0 1 stale'
+
+    alert_rule_test:
+      # Healthy traffic
+      - eval_time: 0m
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+      # Long-window violation only
+      - eval_time: 30s
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+      # Short-window violation only
+      - eval_time: 1m
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+      # Both windows violating
+      - eval_time: 1m30s
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: latency
+            exp_annotations:
+              summary: "Persistent latency error budget consumption"
+              description: "Latency burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/high-latency-groundstation.md"
+
+      # Recovery
+      - eval_time: 2m
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+      # Exactly at threshold
+      - eval_time: 2m30s
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+      # Missing short-window data
+      - eval_time: 3m
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []

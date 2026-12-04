@@ -8,7 +8,9 @@ If you only have a minute:
 - **CI/CD**: GitHub Actions builds and publishes container images to GHCR
 - **Infrastructure**: Terraform-modeled AWS VPC + EKS (plan-only, interview-safe)
 - **Platform**: Kubernetes deployments, probes, autoscaling (HPA)
-- **Observability**: Prometheus, Grafana dashboards, Loki logs, SLIs/SLOs
+- **Observability**: Prometheus, Grafana dashboards, Loki logs, implemented availability and latency SLOs, and multi-window burn-rate alerting
+- **Reliability Validation**: Controlled fault injection, 24 recording rules, 6 alert definitions, 42 alert behavioral assertions, and 14 passing Python tests
+- **Measured Recovery**: Availability and latency burn rates peaked at 200x and 100x respectively, then recovered to 0.00x in controlled local testing
 - **Operations**: Realistic runbooks, rollback procedures, and post-incident review template
 
 🎯 **Purpose**: Showcase SRE thinking — not just tools, but reliability tradeoffs, failure handling, and operational readiness.
@@ -197,8 +199,13 @@ Configuration:
 `observability/prometheus/prometheus.yml`
 
 Prometheus rules include:
-- SLI calculations (success rate, latency objectives)
-- Burn-rate alert examples for error budgets
+- 24 generated recording rules across six evaluation windows
+- Availability and latency error ratios
+- Error-budget burn-rate calculations
+- 6 multi-window, multi-burn-rate alert definitions
+- Page and ticket severity classifications
+- Runbook-linked alert annotations
+- Automated recording-rule and alert behavior validation
 
 Rules:  
 `observability/prometheus/rules/groundstation-slo-rules.yml`
@@ -225,13 +232,31 @@ Logs are enriched with service metadata for easier correlation during incidents.
 This mirrors modern logging architectures used in Kubernetes clusters.
 
 ### 🎯 SLOs, SLIs, Error Budgets
-To model real SRE operational practices, this lab includes:
-- **SLIs**: request success ratio, latency under threshold
-- **SLOs**: e.g., 99% success rate, p95 latency < 500ms
-- **Burn-rate alerts**: short-window & long-window detection
-- **Annotations** describing debugging guidance
+Reliability objectives are implemented through application
+instrumentation, Prometheus recording rules, and multi-window
+burn-rate alerting.
 
-This demonstrates not just how to collect metrics, but how to **convert them into business-relevant reliability targets**.
+| SLO | Objective | Error Budget | Window |
+|---|---|---|---|
+| Availability | 99.5% non-5xx responses | 0.5% | 30 days |
+| Latency | 99% of telemetry requests within 750ms | 1% | 30 days |
+
+| Alert Severity | Burn Rate | Long Window | Short Window |
+|---|---|---|---|
+| Page | 14.4x | 1h | 5m |
+| Page | 6x | 6h | 30m |
+| Ticket | 1x | 3d | 6h |
+
+Both evaluation windows must exceed the corresponding
+threshold before an alert fires.
+
+Health checks, metrics scraping, and synthetic CPU load
+endpoints are excluded from SLO calculations. Periods without
+eligible traffic are treated as insufficient data.
+
+See [SLO Definitions](slo/README.md) for implementation details
+and [Validation Evidence](evidence/slo-validation/README.md)
+for measured results.
 
 ### 🛠 Incident Readiness
 SLO alerting ties into runbook-style operator guidance:
@@ -270,7 +295,55 @@ The exercise also included troubleshooting a missing Resource Metrics API before
 > The validated exercise ran locally on Docker Desktop Kubernetes. The AWS VPC/EKS infrastructure in `infra/terraform/` is Terraform-modeled infrastructure and is not presented as the runtime environment for this test.
 
 ---
+## Validated SLO and Fault Injection Exercise
 
+A controlled reliability exercise was executed using Docker,
+FastAPI, and Prometheus v3.5.0 to validate service instrumentation,
+error-budget consumption, alert activation, and recovery.
+
+| Validation Scenario | Observed Result |
+|---|---|
+| Healthy baseline | 30/30 HTTP 200 responses |
+| Availability fault | HTTP 503 |
+| Peak availability burn rate (5m) | 200x |
+| Latency fault | Approximately 1.79 seconds |
+| Peak latency burn rate (5m) | 100x |
+| Availability fast-burn alert | Fired and recovered |
+| Latency fast-burn alert | Fired and recovered |
+| Recovered availability burn rate (5m) | 0.00x |
+| Recovered latency burn rate (5m) | 0.00x |
+
+### Automated Reliability Validation
+
+- 14 passing Python application tests
+- 24 Prometheus recording rules
+- 6 multi-window burn-rate alert definitions
+- 42 passing alert behavioral assertions
+- Successful Prometheus configuration validation
+- Deterministic rule generation verified using SHA-256
+- GitHub Actions reliability validation workflow configured
+
+### Safety Controls
+
+- Fault injection disabled by default
+- Explicit environment variable required for activation
+- Controlled fault selection through request headers
+- Local test containers bound to loopback interfaces
+- Original Prometheus scrape configuration restored after testing
+
+Medium- and slow-burn alerts retained historical failures during
+the observed recovery period, demonstrating the effect of
+longer evaluation windows.
+
+Full results and captured Prometheus data:
+[Validation Evidence](evidence/slo-validation/README.md).
+
+> Testing was conducted in a controlled local engineering lab.
+> Sustained 30-day production SLO compliance, external alert
+> notification delivery, and GitHub-hosted CI execution remain
+> unverified.
+
+---
 ## 🧰 Operations (Runbooks & Postmortems)
 
 This repo includes lightweight operational docs written in the style used by SRE/on-call teams.
@@ -282,6 +355,17 @@ This repo includes lightweight operational docs written in the style used by SRE
 - Deployment Rollback: `runbooks/deployment-rollback.md`
 - Service Outage: `runbooks/groundstation-outage.md`
 
+### Validated Incident Reports
+
+- [Incident 001: CPU Saturation and HPA Response](runbooks/incidents/incident-001-cpu-saturation.md)
+  - Validated automatic Kubernetes scaling from 3 to 5 to 8 replicas and recovery to 3 replicas with zero observed pod restarts.
+- [Incident 002: Availability and Latency SLO Burn-Rate Validation](runbooks/incidents/incident-002-slo-burn-rate.md)
+  - Validated controlled HTTP 503 and latency fault injection, multi-window burn-rate alerting, and short-window recovery.
+  - Observed availability and latency burn rates of 200x and 100x, respectively, with both recovering to 0.00x.
+  - [Captured Prometheus Validation Evidence](evidence/slo-validation/README.md)
+
+Both exercises were conducted in controlled local engineering environments.
+
 ### Postmortems
 - PIR Template: `postmortems/PIR-template.md`
 
@@ -291,14 +375,16 @@ This repo includes lightweight operational docs written in the style used by SRE
 
 ## Repo Structure
 
-- `groundstation-api/` – application code + Dockerfile
-- `k8s/` – Kubernetes Deployment, Service, HPA, Namespace
-- `infra/` – (to be expanded) Terraform for AWS VPC/EKS and related infra
-- `observability/` – Prometheus/Grafana/Loki/Vector configuration samples
-- `slo/` – SLO definitions for key user journeys
-- `runbooks/` – operational procedures for common failure modes
-- `ci-cd/` – pipelines for build/publish/deploy
-- `scripts/` – helper scripts (e.g., SLO checks)
+- `groundstation-api/` - application code + Dockerfile
+- `k8s/` - Kubernetes Deployment, Service, HPA, Namespace
+- `infra/` - Terraform for AWS VPC/EKS and related infrastructure
+- `observability/` - Prometheus/Grafana/Loki/Vector configuration
+- `slo/` - SLO definitions for key user journeys
+- `runbooks/` - operational procedures for common failure modes
+- `ci-cd/` - pipelines for build/publish/deploy
+- `scripts/` - helper scripts and automated rule generation
+- `.github/workflows/` - Container publishing and automated reliability validation
+- `evidence/` - Captured reliability testing results and Prometheus evidence
 
 This is not meant to be production-ready, but to be a conversation starter in interviews
 about tradeoffs, design choices, and how I would extend and harden a real-world SRE platform.

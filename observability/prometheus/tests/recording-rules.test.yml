@@ -1,0 +1,83 @@
+rule_files:
+  - ../rules/groundstation-slo-rules.yml
+
+evaluation_interval: 30s
+
+tests:
+  # Test 1: Healthy traffic with no 5xx series.
+  - interval: 30s
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+100x20'
+
+    promql_expr_test:
+      - expr: groundstation:availability_error_ratio:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'groundstation:availability_error_ratio:5m'
+            value: 0
+
+      - expr: groundstation:availability_burn_rate:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:5m'
+            value: 0
+
+  # Test 2: Two percent availability error ratio.
+  - interval: 30s
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+98x20'
+
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="500"}'
+        values: '0+2x20'
+
+    promql_expr_test:
+      - expr: groundstation:availability_error_ratio:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'groundstation:availability_error_ratio:5m'
+            value: 0.02
+
+      - expr: groundstation:availability_burn_rate:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:5m'
+            value: 4
+
+  # Test 3: No eligible traffic.
+  - interval: 30s
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+0x20'
+
+    promql_expr_test:
+      - expr: groundstation:availability_error_ratio:5m
+        eval_time: 10m
+        exp_samples: []
+
+      - expr: groundstation:availability_burn_rate:5m
+        eval_time: 10m
+        exp_samples: []
+
+  # Test 4: Two percent latency error ratio.
+  - interval: 30s
+    input_series:
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x20'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+98x20'
+
+    promql_expr_test:
+      - expr: round(groundstation:latency_error_ratio:5m, 0.000001)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0.02
+
+      - expr: round(groundstation:latency_burn_rate:5m, 0.000001)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2

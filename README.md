@@ -150,6 +150,25 @@ ghcr.io/msylvan4376/groundstation-api:c9446f50fc24ddca5594f37dece7f2ba78356ef2
 
 The associated [image build and push](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610802) and [reliability CI run](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610736) succeeded. The historical HPA exercise used an earlier SHA-tagged image; this manifest change has not been revalidated in a live cluster.
 
+### Published container runtime verification
+
+The published SHA-tagged image was tested locally on December 24, 2026 (Pacific time).
+
+- GHCR image index digest: `sha256:5ee80830d1e5268c4b5b84a8280c0acb62870c6648ecf0afb69c25a3f8562501`.
+- The published image supports `linux/amd64` only. Native ARM64 retrieval failed on Apple Silicon.
+- Local Docker runtime validation succeeded using AMD64 emulation with `--platform linux/amd64`.
+- Readiness, liveness and metrics endpoints returned HTTP 200.
+- Five telemetry requests returned HTTP 200, with five recorded request counts and latency observations.
+- Mean instrumented latency was 319.7 ms. All five observations were within the 750 ms histogram bucket.
+- Prometheus 3.5.0 metrics validation passed with exit code 0.
+- The temporary container exited with code 0, was not OOM-killed and was removed.
+
+These results establish successful local container smoke testing, not sustained SLO compliance or Kubernetes deployment validation.
+
+Native ARM64 publishing is not yet supported. Multi-platform publishing is a planned improvement. The Kubernetes instructions below require compatible worker nodes or supported emulation. A live Kubernetes rollout of this specific image remains unverified.
+
+### Manual Kubernetes deployment
+
 For local testing, use an existing Kubernetes context with kubectl, sufficient resources, registry access and a functional Metrics Server:
 
 ```bash

@@ -1,391 +1,231 @@
-## 🛰️ Space SRE Lab 
-## 🎤 TL;DR for Hiring Managers (60 seconds)
+# 🛰️ Space SRE Lab
 
-This repository is a **learning-focused SRE lab** that demonstrates how I design, deploy, observe, and operate reliable cloud-native systems.
+A hands-on reliability engineering portfolio built around a simulated groundstation telemetry API. The lab demonstrates application instrumentation, container publishing, local Kubernetes operations, service-level objectives (SLOs), incident investigation, and Terraform infrastructure design.
 
-If you only have a minute:
-- **Application**: FastAPI “groundstation-api” simulating telemetry traffic with health checks and Prometheus metrics
-- **CI/CD**: GitHub Actions builds and publishes container images to GHCR
-- **Infrastructure**: Terraform-modeled AWS VPC + EKS (plan-only, interview-safe)
-- **Platform**: Kubernetes deployments, probes, autoscaling (HPA)
-- **Observability**: Prometheus, Grafana dashboards, Loki logs, implemented availability and latency SLOs, and multi-window burn-rate alerting
-- **Reliability Validation**: Controlled fault injection, 24 recording rules, 6 alert definitions, 42 alert behavioral assertions, and 14 passing Python tests
-- **Measured Recovery**: Availability and latency burn rates peaked at 200x and 100x respectively, then recovered to 0.00x in controlled local testing
-- **Operations**: Realistic runbooks, rollback procedures, and post-incident review template
+## 60-second overview
 
-🎯 **Purpose**: Showcase SRE thinking — not just tools, but reliability tradeoffs, failure handling, and operational readiness.
+- **Application:** FastAPI telemetry service with Prometheus metrics, health checks and controlled fault injection.
+- **CI:** GitHub Actions runs Python and Prometheus tests, validates generated rules, and builds and publishes commit-SHA-tagged Docker images to GHCR through a separate build workflow.
+- **Kubernetes:** Validated CPU-based autoscaling on Docker Desktop Kubernetes, with replicas scaling from **3 → 5 → 8 → 3** and zero observed pod restarts.
+- **Reliability:** 24 generated recording rules, six multi-window burn-rate alerts, 42 alert behavioral assertions, and 14 passing Python tests.
+- **AWS:** Modular Terraform configuration models a VPC, private subnets, IAM roles, EKS cluster and managed node group. This is a **plan-only design; no AWS cluster has been deployed or operated for this lab**.
 
-📄 **3-Minute Guided Walkthrough (PDF)**  
-👉 [Space SRE Lab — Interview Walkthrough](./Space_SRE_Lab_3_Minute_Interview_Walkthrough.pdf)
+[Latest verified reliability CI run](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47291573857) · [Published container build](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610802) · [Reliability evidence](evidence/slo-validation/README.md)
 
-A hands-on Site Reliability Engineering platform demonstrating how to design, deploy, and operate mission-critical cloud infrastructure using **Terraform**, **EKS**, **Kubernetes**, **CI/CD**, and **modern observability practices**.  
+## Architecture
 
-This repo mirrors what real SREs do every day: build reliable systems, automate everything, measure service health using SLOs, and create operational tooling that supports fast, safe deployments.
-
----
-## 🎙️ Project Walkthrough & Discussion Guide
-
-Below are structured talking points I use to explain this project at different depths,
-depending on the interview format and time available.
-
----
-
-### ⏱️ 30-Second Overview (Recruiter / Intro Screen)
-
-“This is a learning-focused SRE lab where I model how I’d design and operate a
-mission-critical cloud-native service. It includes a FastAPI workload on Kubernetes,
-CI/CD with GitHub Actions, Terraform-modeled AWS infrastructure, and a full observability
-and incident response layer with SLIs, SLOs, and runbooks.”
-
----
-
-### ⏱️ 90-Second Technical Summary (Hiring Manager)
-
-“At the center is a containerized FastAPI service that simulates telemetry traffic.
-It’s deployed to Kubernetes with health probes, autoscaling, and resource limits.
-
-Infrastructure is modeled using Terraform with clean module boundaries for VPC and EKS.
-The environment is intentionally plan-only so reviewers can inspect design without
-provisioning resources.
-
-The service is instrumented around the Golden Signals using Prometheus metrics,
-Grafana dashboards, and Loki logs. I define SLIs and SLOs and include burn-rate alert
-examples, along with realistic runbooks for incidents, rollbacks, and traffic spikes.”
-
----
-
-### 🔍 Deep Dive (Senior / Onsite / System Design)
-
-“This project is less about the tools and more about how I think about reliability.
-
-I start with clear service boundaries and instrumentation before deployment.
-I design CI/CD for safe, repeatable delivery.
-I model infrastructure as code so changes are reviewable and auditable.
-I define SLOs first and let them drive alerting decisions.
-And I document failure modes with runbooks and post-incident review templates.
-
-In interviews, I like to discuss tradeoffs — for example, what I’d harden for production,
-how I’d scale observability, or how I’d evolve this into a multi-region system.”
-
----
-
-### 💡 Common Follow-Ups I’m Ready to Answer
-
-- How would you make this production-ready?
-- How would you scale this to multiple regions?
-- What SLOs would you choose and why?
-- How do you prevent alert fatigue?
-- How would you handle a cascading failure?
-- What would you automate next?
-
-This project is intentionally designed to support those conversations.
-
-
-## ✨ What This Project Demonstrates  
-**This lab models an end-to-end SRE environment and the engineering practices used to operate one. It shows I can:**
-
-### 🚀 Cloud & Infrastructure Engineering  
-- Provision AWS infrastructure (VPC, private subnets, IAM roles, EKS cluster, node groups) using **Terraform**  
-- Design multi-AZ, privately-networked Kubernetes environments  
-- Understand cloud networking, IAM, scaling, and deployment patterns  
-
-### 🔄 DevOps & CI/CD  
-- Build CI pipelines using **GitHub Actions**  
-- Build, tag, and publish container images to **GitHub Container Registry (GHCR)**  
-- Prepare for GitOps-style deployment workflows (Kubernetes manifest-ready)
-
-### 📦 Kubernetes Platform Engineering  
-- Deploy containerized microservices to Kubernetes  
-- Configure health probes, autoscaling (HPA), and operational annotations  
-- Manage multi-environment deployment patterns  
-
-### 📊 Observability & SRE Practices  
-- Instrument workloads with Prometheus metrics (`/metrics`)  
-- Produce dashboards (Grafana-ready), logs (Loki-ready), and service-level indicators (SLIs)  
-- Write SLOs, alert policies, and runbooks for incident response  
-- Align with Google SRE principles (error budgets, burn rates, reliability vs velocity)
-
----
-
-## 🧠 Why This Project Matters  
-Hiring managers aren’t just looking for someone who “used AWS” or “ran a Kubernetes cluster.”  
-They want someone who can design a system, automate it, instrument it, deploy it safely, and keep it reliable.
-
-This project shows that I can:
-
-- Think like an **SRE**  
-- Build like a **Platform Engineer**  
-- Operate like a **DevOps Engineer**  
-- Communicate like a **Senior Engineer**
-
-It represents real-world abilities, not toy examples.
-
----
-
-## 🧪 Core Technologies  
-| Area | Tools / Tech |
-|------|--------------|
-| **Cloud** | AWS (VPC, EKS, IAM, EC2, subnets) |
-| **IaC** | Terraform (modular VPC + EKS) |
-| **Containers** | Docker, GHCR |
-| **Orchestration** | Kubernetes (Deployments, Service, HPA) |
-| **CI/CD** | GitHub Actions |
-| **Observability** | Prometheus, Grafana, Loki/Vector |
-| **SRE Ops** | SLIs/SLOs, Error Budgets, Runbooks |
-
----
-
-## 🚀 Space SRE Platform Architecture
-
+The two local validation exercises were conducted separately. Kubernetes autoscaling was tested on Docker Desktop Kubernetes; SLO fault injection and alert evaluation were tested with local Docker and Prometheus. The AWS design is separate from both runtime environments.
 
 ```mermaid
-flowchart LR
-  A[Code pushed to GitHub]
-  B[GitHub Actions builds Docker image]
-  C[Image stored in GitHub Container Registry]
-  D[EKS cluster on AWS]
-  E[groundstation-api deployed on Kubernetes]
-  F[Prometheus / Grafana / Loki observability]
-  G[SLOs, alerts, and runbooks]
+flowchart TD
+  A[GitHub repository] --> B[GitHub Actions reliability tests]
+  A --> C[GitHub Actions image build and publish]
+  C --> D[GHCR commit-SHA-tagged image]
 
-  A --> B
-  B --> C
-  C --> E
-  D --> E
-  E --> F
-  F --> G
+  subgraph LOCAL_K8S["Validated locally: Docker Desktop Kubernetes"]
+    E[Groundstation API deployment]
+    F[Metrics Server and HPA]
+    F --> E
+  end
+  D -->|Manual deployment| E
+
+  subgraph LOCAL_SLO["Validated separately: local Docker and Prometheus"]
+    G[Groundstation API with controlled fault injection]
+    H[Prometheus recording and alert rules]
+    G -->|Request metrics| H
+    H --> I[Alert activation and recovery evidence]
+  end
+
+  subgraph AWS_MODEL["Modeled only: AWS Terraform, not deployed"]
+    J[Terraform network module]
+    K[Terraform EKS module]
+    J --> K
+  end
+
+  A --> J
+  H -.-> L[Grafana dashboard and Loki/Vector configuration assets]
 ```
 
-It includes:
+The dashed connection represents supporting observability configuration, not a verified end-to-end integration. External alert notification delivery and automated cluster deployment remain future work.
 
-- **Groundstation API** – a FastAPI-based demo service that simulates a satellite/groundstation
-  telemetry endpoint. It exposes:
-  - `/healthz` – readiness probe
-  - `/livez` – liveness probe
-  - `/telemetry` – simulated telemetry calls with variable latency
-  - `/metrics` – Prometheus-compatible metrics for requests and latency
-- **Kubernetes manifests** (`k8s/`) to run the service on a cluster:
-  - Namespace: `groundstation`
-  - Deployment with probes and resource requests/limits
-  - Service (ClusterIP)
-  - Horizontal Pod Autoscaler (HPA) scaling between 3–8 replicas
-- **Skeletons for SRE capabilities**:
-  - Terraform-based AWS infrastructure (`infra/terraform`)
-  - Observability stack configuration for Prometheus, Grafana, Loki, Vector (`observability/`)
-  - Service Level Objectives (SLOs) (`slo/`)
-  - Runbooks for incident response (`runbooks/`)
-  - CI/CD configuration (`ci-cd/`)
-  - Utility scripts (`scripts/`)
+## What this project demonstrates
 
-The goal of this repo is to demonstrate how I approach SRE work end-to-end:
-from application instrumentation and Kubernetes deployment to observability, SLOs, and operational runbooks
-for mission-critical systems such as groundstation or satellite communication services.
+| Area | Implemented or documented work |
+|---|---|
+| Application | FastAPI service, HTTP response counters, latency histograms, health probes and controlled fault injection |
+| Containers | Dockerfile and successful GHCR publishing with commit-SHA tags |
+| Kubernetes | Deployment, ClusterIP Service, readiness/liveness probes, resource requests/limits and CPU-based Horizontal Pod Autoscaler (HPA) |
+| Infrastructure as Code | Terraform module design for an AWS VPC, private subnets, IAM and EKS; no live AWS deployment |
+| Reliability | Availability and latency SLOs, generated Prometheus recording rules, multi-window alert evaluation and automated tests |
+| Observability | Validated local Prometheus instrumentation; Grafana dashboard definitions and example Loki/Vector configurations |
+| Operations | Two documented local incident exercises, response runbooks and a post-incident review template |
 
----
+## Validated reliability results
 
-## 📡 Observability Layer (Metrics, Logs, Dashboards, SLOs)
+### Incident 001: Kubernetes autoscaling and Metrics Server troubleshooting
 
-A mission-critical system—especially one modeled after satellite or groundstation communications—must be observable.  
-This lab includes a structured observability layer built around **Prometheus**, **Grafana**, **Loki**, and **Vector**, with SLO-driven alerting to reflect real SRE practices.
+During local Kubernetes testing, the HPA initially could not obtain CPU utilization metrics. Investigation identified a Metrics Server/kubelet certificate verification problem. A local-only Metrics Server workaround restored the Resource Metrics API and enabled the scaling exercise.
 
-### 🔎 Metrics (Prometheus)
-Prometheus scrapes the `groundstation-api` at `/metrics`, collecting:
-- Request rate (RPS)
-- Error rate by status class
-- Latency histograms (p50 / p90 / p95 / p99)
-- Saturation indicators such as CPU & memory (if running on Kubernetes)
+| Metric | Observed result |
+|---|---|
+| Baseline replicas | 3 |
+| HPA CPU target | 60% |
+| Scale-out under CPU pressure | 3 → 5 → 8 replicas |
+| Automatic recovery | 8 → 3 replicas |
+| Final ready replicas | 3/3 |
+| Observed pod restarts | 0 |
 
-Configuration:  
-`observability/prometheus/prometheus.yml`
+[Full incident report, diagnosis and recovery evidence](runbooks/incidents/incident-001-cpu-saturation.md)
 
-Prometheus rules include:
-- 24 generated recording rules across six evaluation windows
-- Availability and latency error ratios
-- Error-budget burn-rate calculations
-- 6 multi-window, multi-burn-rate alert definitions
-- Page and ticket severity classifications
-- Runbook-linked alert annotations
-- Automated recording-rule and alert behavior validation
+The certificate workaround was specific to Docker Desktop; it is not a recommended production configuration.
 
-Rules:  
-`observability/prometheus/rules/groundstation-slo-rules.yml`
+### Incident 002: Availability and latency fault injection
 
-### 📊 Dashboards (Grafana)
-Grafana dashboards visualize the core **Golden Signals**:
-- Latency
-- Traffic
-- Errors
-- Saturation
+A separate controlled exercise used local Docker, FastAPI and Prometheus v3.5.0.
 
-Dashboard JSON:  
-`observability/grafana/dashboards/groundstation-api.json`
+| Scenario | Observed result |
+|---|---|
+| Healthy baseline | 30/30 HTTP 200 responses |
+| Availability fault | HTTP 503 |
+| Peak 5-minute availability burn rate | 200x |
+| Latency fault | Approximately 1.79 seconds |
+| Peak 5-minute latency burn rate | 100x |
+| Availability and latency fast-burn alerts | Entered firing state and recovered to inactive |
+| Recovered 5-minute burn rates | 0.00x for both SLOs |
 
-This shows how I would define dashboards as code (DaC) in a real team environment.
+Medium- and slow-burn alerts retained historical failures during the observed recovery period because their evaluation windows were longer.
 
-### 📜 Logs (Loki + Vector)
-Vector acts as the log collector/forwarder and ships structured logs to Loki.  
-Logs are enriched with service metadata for easier correlation during incidents.
+- [Full incident report](runbooks/incidents/incident-002-slo-burn-rate.md)
+- [Captured Prometheus evidence and validation details](evidence/slo-validation/README.md)
+- [Availability burn-rate samples](evidence/slo-validation/availability-burn-rate.json)
+- [Latency burn-rate samples](evidence/slo-validation/latency-burn-rate.json)
+- [Alert-state snapshot](evidence/slo-validation/alert-states.json)
 
-- Vector config: `observability/vector/vector-config.yaml`  
-- Loki storage/index config: `observability/loki/loki-config.yaml`
+These results validate reliability mechanisms under controlled local conditions, not sustained 30-day SLO compliance or commercial production performance. No external alert notifications were verified.
 
-This mirrors modern logging architectures used in Kubernetes clusters.
+## Service-level objectives
 
-### 🎯 SLOs, SLIs, Error Budgets
-Reliability objectives are implemented through application
-instrumentation, Prometheus recording rules, and multi-window
-burn-rate alerting.
-
-| SLO | Objective | Error Budget | Window |
+| SLO | Objective | Error budget | Window |
 |---|---|---|---|
-| Availability | 99.5% non-5xx responses | 0.5% | 30 days |
-| Latency | 99% of telemetry requests within 750ms | 1% | 30 days |
+| Availability | 99.5% non-5xx responses | 0.5% | Rolling 30 days |
+| Latency | 99% of telemetry requests within 750 ms | 1% | Rolling 30 days |
 
-| Alert Severity | Burn Rate | Long Window | Short Window |
+Alerts use multi-window, multi-burn-rate evaluation:
+
+| Severity label | Burn rate | Long window | Short window |
 |---|---|---|---|
 | Page | 14.4x | 1h | 5m |
 | Page | 6x | 6h | 30m |
 | Ticket | 1x | 3d | 6h |
 
-Both evaluation windows must exceed the corresponding
-threshold before an alert fires.
+Both windows must exceed their corresponding threshold before an alert enters the firing state. Severity labels describe the intended notification urgency; paging and ticket delivery are not yet implemented.
 
-Health checks, metrics scraping, and synthetic CPU load
-endpoints are excluded from SLO calculations. Periods without
-eligible traffic are treated as insufficient data.
+Health checks, metrics scraping and synthetic CPU load endpoints are excluded from SLO calculations. Periods without eligible traffic are treated as insufficient data.
 
-See [SLO Definitions](slo/README.md) for implementation details
-and [Validation Evidence](evidence/slo-validation/README.md)
-for measured results.
+- [SLO definitions](slo/README.md)
+- [Generated recording rules](observability/prometheus/rules/groundstation-slo-rules.yml)
+- [Alert rules](observability/prometheus/rules/groundstation-alerts.yml)
 
-### 🛠 Incident Readiness
-SLO alerting ties into runbook-style operator guidance:
-- What to check first
-- How to verify API health
-- How to interpret dashboards
-- How to correlate logs + metrics
+## Automated reliability validation
 
-This shows an understanding of **operational readiness**, not just tooling.
+The [SRE Reliability CI workflow](.github/workflows/reliability-ci.yml) checks:
 
----
+- 14 Python application instrumentation and fault-injection tests.
+- Reproducible generation of 24 Prometheus recording rules.
+- Generated alert tests containing 42 behavioral assertions across six alert definitions.
+- Generated configuration drift.
+- Prometheus configuration syntax and recording/alert rule behavior.
 
-This observability layer is intentionally designed to be deployable in stages—first locally, then onto Kubernetes—mirroring real SRE workflows for gradual, low-risk adoption.
+See [verified CI run](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47291573857).
 
+The separate [image publishing workflow](.github/workflows/build-and-push-groundstation-api.yml) builds and pushes the image to GHCR. It does not automatically deploy to a cluster or enforce a release gate based on the reliability workflow.
 
----
+## Container image and local Kubernetes deployment
 
-## 🧪 Validated Reliability Exercise
+The [deployment manifest](k8s/deployment.yaml) references this published commit SHA rather than the mutable `:latest` tag:
 
-A controlled CPU saturation exercise was executed against the Groundstation API on a local Docker Desktop Kubernetes cluster to validate real HPA behavior.
+```text
+ghcr.io/msylvan4376/groundstation-api:c9446f50fc24ddca5594f37dece7f2ba78356ef2
+```
 
-Observed behavior:
+The associated [image build and push](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610802) and [reliability CI run](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610736) succeeded. The historical HPA exercise used an earlier SHA-tagged image; this manifest change has not been revalidated in a live cluster.
 
-- Healthy baseline: **3 replicas**
-- HPA CPU target: **60%**
-- Sustained CPU pressure triggered automatic scale-out: **3 → 5 → 8 replicas**
-- **8 replicas** was the configured maximum
-- After load removal, the HPA automatically recovered: **8 → 3 replicas**
-- Final application state: **3/3 Ready**, **0 restarts**
-- Kubernetes Metrics Server supplied the resource metrics used by the HPA
+### Published container runtime verification
 
-The exercise also included troubleshooting a missing Resource Metrics API before validation. The diagnosis, local Metrics Server remediation, HPA events, recovery evidence, and operational findings are documented in:
+The published SHA-tagged image was tested locally on December 24, 2026 (Pacific time).
 
-`runbooks/incidents/incident-001-cpu-saturation.md`
+- GHCR image index digest: `sha256:5ee80830d1e5268c4b5b84a8280c0acb62870c6648ecf0afb69c25a3f8562501`.
+- The published image supports `linux/amd64` only. Native ARM64 retrieval failed on Apple Silicon.
+- Local Docker runtime validation succeeded using AMD64 emulation with `--platform linux/amd64`.
+- Readiness, liveness and metrics endpoints returned HTTP 200.
+- Five telemetry requests returned HTTP 200, with five recorded request counts and latency observations.
+- Mean instrumented latency was 319.7 ms. All five observations were within the 750 ms histogram bucket.
+- Prometheus 3.5.0 metrics validation passed with exit code 0.
+- The temporary container exited with code 0, was not OOM-killed and was removed.
 
-> The validated exercise ran locally on Docker Desktop Kubernetes. The AWS VPC/EKS infrastructure in `infra/terraform/` is Terraform-modeled infrastructure and is not presented as the runtime environment for this test.
+These results establish successful local container smoke testing, not sustained SLO compliance or Kubernetes deployment validation.
 
----
-## Validated SLO and Fault Injection Exercise
+Native ARM64 publishing is not yet supported. Multi-platform publishing is a planned improvement. The Kubernetes instructions below require compatible worker nodes or supported emulation. A live Kubernetes rollout of this specific image remains unverified.
 
-A controlled reliability exercise was executed using Docker,
-FastAPI, and Prometheus v3.5.0 to validate service instrumentation,
-error-budget consumption, alert activation, and recovery.
+### Manual Kubernetes deployment
 
-| Validation Scenario | Observed Result |
+For local testing, use an existing Kubernetes context with kubectl, sufficient resources, registry access and a functional Metrics Server:
+
+```bash
+kubectl config current-context
+# Confirm the context points to your intended local test cluster.
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
+kubectl rollout status deployment/groundstation-api -n groundstation
+kubectl get pods,hpa -n groundstation
+kubectl port-forward svc/groundstation-api -n groundstation 8080:80
+```
+
+These are manual deployment instructions, not a fully automated end-to-end setup. Prometheus, Grafana and logging components require separate configuration.
+
+## Observability and operational documentation
+
+- [Local Prometheus configuration](observability/prometheus/prometheus.yml) and [Kubernetes scrape configuration example](observability/prometheus-scrape-config.yaml)
+- [Grafana request, error and latency dashboard definition](observability/grafana/dashboards/groundstation-dashboard.json)
+- [Loki configuration example](observability/loki/loki-config.yaml) and [Vector configuration example](observability/vector/vector-config.yaml)
+- [Incident response](runbooks/incident-response.md)
+- [Service outage](runbooks/groundstation-outage.md)
+- [High latency](runbooks/high-latency-groundstation.md)
+- [Pod CrashLoop](runbooks/pod-crashloop.md)
+- [Traffic spike and HPA](runbooks/traffic-spike-hpa-runaway.md)
+- [Deployment rollback runbook draft](runbooks/deployment-rollback.md)
+- [Post-incident review template](postmortems/PIR-template.md)
+
+The Prometheus reliability tests are implemented and validated locally. The checked-in Grafana and logging assets are configuration examples; a complete cluster-wide observability setup and rollback test remain unverified.
+
+## AWS infrastructure design
+
+See [Terraform infrastructure documentation](infra/terraform/README.md).
+
+The Terraform network and EKS modules describe the intended AWS resources and module interfaces. The configuration has not been applied to AWS for this project. Outbound connectivity and compatible managed node AMI configuration must be resolved before a future deployment. Do not apply this configuration as-is.
+
+## Repository structure
+
+| Path | Purpose |
 |---|---|
-| Healthy baseline | 30/30 HTTP 200 responses |
-| Availability fault | HTTP 503 |
-| Peak availability burn rate (5m) | 200x |
-| Latency fault | Approximately 1.79 seconds |
-| Peak latency burn rate (5m) | 100x |
-| Availability fast-burn alert | Fired and recovered |
-| Latency fast-burn alert | Fired and recovered |
-| Recovered availability burn rate (5m) | 0.00x |
-| Recovered latency burn rate (5m) | 0.00x |
+| [groundstation-api/](groundstation-api/) | FastAPI code, Dockerfile and application tests |
+| [k8s/](k8s/) | Local Kubernetes workload manifests |
+| [infra/terraform/](infra/terraform/) | Plan-only AWS VPC and EKS infrastructure design |
+| [observability/](observability/) | Prometheus rules, tests, dashboard and logging configuration |
+| [slo/](slo/) | SLO definitions and alert strategy |
+| [runbooks/](runbooks/) | Operator guidance and validated local incident reports |
+| [postmortems/](postmortems/) | Post-incident review template |
+| [scripts/](scripts/) | Utility scripts and rule/test generation |
+| [.github/workflows/](.github/workflows/) | Reliability testing and container publishing |
+| [evidence/](evidence/) | Captured local reliability results |
 
-### Automated Reliability Validation
+## Next improvements (not yet completed)
 
-- 14 passing Python application tests
-- 24 Prometheus recording rules
-- 6 multi-window burn-rate alert definitions
-- 42 passing alert behavioral assertions
-- Successful Prometheus configuration validation
-- Deterministic rule generation verified using SHA-256
-- GitHub Actions reliability validation workflow passed
-- Three successful GitHub-hosted CI runs
-- Post-merge validation passed on main (c9446f5) in 33 seconds
+- Reproducible cluster-wide monitoring and Alertmanager notification delivery.
+- Integrated partial-degradation testing across all alert windows.
+- Measured latency baselines and expanded dashboard evidence.
+- Container hardening and image security scanning.
+- Deployable AWS networking and a temporary EKS validation environment.
+- Automated SHA-based deployment, verified rollback and teardown.
 
-### Safety Controls
-
-- Fault injection disabled by default
-- Explicit environment variable required for activation
-- Controlled fault selection through request headers
-- Local test containers bound to loopback interfaces
-- Original Prometheus scrape configuration restored after testing
-
-Medium- and slow-burn alerts retained historical failures during
-the observed recovery period, demonstrating the effect of
-longer evaluation windows.
-
-Full results and captured Prometheus data:
-[Validation Evidence](evidence/slo-validation/README.md).
-
-> Testing was conducted in a controlled local engineering lab.
-> Sustained 30-day production SLO compliance and external alert
-> notification delivery remain unverified.
-
----
-## 🧰 Operations (Runbooks & Postmortems)
-
-This repo includes lightweight operational docs written in the style used by SRE/on-call teams.
-
-### Runbooks
-- Incident Response: `runbooks/incident-response.md`
-- High Latency: `runbooks/high-latency-groundstation.md`
-- Pod CrashLoop: `runbooks/pod-crashloop.md`
-- Deployment Rollback: `runbooks/deployment-rollback.md`
-- Service Outage: `runbooks/groundstation-outage.md`
-
-### Validated Incident Reports
-
-- [Incident 001: CPU Saturation and HPA Response](runbooks/incidents/incident-001-cpu-saturation.md)
-  - Validated automatic Kubernetes scaling from 3 to 5 to 8 replicas and recovery to 3 replicas with zero observed pod restarts.
-- [Incident 002: Availability and Latency SLO Burn-Rate Validation](runbooks/incidents/incident-002-slo-burn-rate.md)
-  - Validated controlled HTTP 503 and latency fault injection, multi-window burn-rate alerting, and short-window recovery.
-  - Observed availability and latency burn rates of 200x and 100x, respectively, with both recovering to 0.00x.
-  - [Captured Prometheus Validation Evidence](evidence/slo-validation/README.md)
-
-Both exercises were conducted in controlled local engineering environments.
-
-### Postmortems
-- PIR Template: `postmortems/PIR-template.md`
-
-> Note: Runbook commands assume access to a Kubernetes cluster with kubeconfig configured.
-> In this lab, they are provided for interview discussion and operational design review.
-
-
-## Repo Structure
-
-- `groundstation-api/` - application code + Dockerfile
-- `k8s/` - Kubernetes Deployment, Service, HPA, Namespace
-- `infra/` - Terraform for AWS VPC/EKS and related infrastructure
-- `observability/` - Prometheus/Grafana/Loki/Vector configuration
-- `slo/` - SLO definitions for key user journeys
-- `runbooks/` - operational procedures for common failure modes
-- `ci-cd/` - pipelines for build/publish/deploy
-- `scripts/` - helper scripts and automated rule generation
-- `.github/workflows/` - Container publishing and automated reliability validation
-- `evidence/` - Captured reliability testing results and Prometheus evidence
-
-This is not meant to be production-ready, but to be a conversation starter in interviews
-about tradeoffs, design choices, and how I would extend and harden a real-world SRE platform.
+This is an independently developed learning lab, not a commercial production service. The documented local experiments, checked-in source and automated test history are the basis for its technical claims.

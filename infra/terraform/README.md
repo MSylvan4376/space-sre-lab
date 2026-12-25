@@ -1,7 +1,6 @@
 # Space SRE Lab – Terraform EKS Environment
 
-This folder contains the Terraform configuration for the **Space SRE Lab** AWS environment.  
-It is designed as a **learning-focused EKS lab**, not as production infrastructure.
+This folder contains a **plan-only Terraform model** of the intended Space SRE Lab AWS environment. No AWS infrastructure has been deployed or operated from this configuration for this project.
 
 The goal is to demonstrate how I would model:
 
@@ -56,9 +55,9 @@ infra/terraform/
 
 The Terraform network module intentionally focuses on the VPC, private subnets, and EKS module boundaries used for architecture discussion.
 
-It does not currently provision production egress components such as NAT gateways, Internet gateways, route tables, or VPC endpoints. A deployable private EKS environment would require the appropriate connectivity design for node bootstrap, image retrieval, AWS API access, and other outbound dependencies.
+The model does not currently include egress components such as NAT gateways, Internet gateways, route tables, or VPC endpoints. A deployable private EKS environment would require the appropriate connectivity design for node bootstrap, image retrieval, AWS API access, and other outbound dependencies.
 
-This keeps the repository non-destructive and focused on infrastructure modeling rather than representing the Terraform configuration as a production-ready AWS environment.
+The EKS module also currently specifies an Amazon Linux 2 node AMI with Kubernetes 1.35; that combination must be corrected before deploying. This configuration is for architecture review, not a deployable or production-ready AWS environment.
 
 ---
 
@@ -66,7 +65,7 @@ This keeps the repository non-destructive and focused on infrastructure modeling
 
 This lab is **not meant to be applied by default**.  
 It exists to demonstrate how I structure Terraform for AWS/EKS and to support technical discussions during interviews.  
-All examples below operate in **non-destructive “plan-only” mode**, ensuring no AWS resources are created.
+The commands below are for configuration review and planning only. A plan may require AWS credentials and can fail if provider or environment prerequisites are not met. Do not run `terraform apply` against this configuration as-is.
 
 You can safely run the following Terraform commands:
 
@@ -77,5 +76,5 @@ terraform plan -var-file="terraform.tfvars.example"
 ```
 
 > These commands help validate the structure, variables, and module wiring of the
-> lab environment without provisioning any infrastructure. This is the recommended
+> lab environment without creating AWS infrastructure. This is the recommended
 > mode for interview review and exploration.

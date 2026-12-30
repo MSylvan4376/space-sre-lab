@@ -1,0 +1,17 @@
+=== Full-window SLO regression ===
+2026-12-28T04:15:37Z
+=== Git commit ===
+39b48032f85cc6f206912dd4653a36a7db0cde42
+=== Test file integrity ===
+observability/prometheus/tests/full-window-slo.test.yml: OK
+=== Promtool version ===
+promtool, version 3.5.0 (branch: HEAD, revision: 8be3a9560fbdd18a94dedec4b747c35178177202)
+  build date:       20250714-16:18:17
+  go version:       go1.24.5
+  platform:         linux/arm64
+  tags:             netgo,builtinassets
+=== Execute full-window test suite ===
+  SUCCESS
+
+=== Regression exit code: 0 ===
+2026-12-28T04:21:04Z

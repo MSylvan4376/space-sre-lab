@@ -1,0 +1,53 @@
+Space SRE Lab v2.0
+Local CI Validation Summary
+Session date: December 28, 2026 (Pacific Time)
+Branch: feature/alertmanager-notifications
+
+Static analysis:
+- actionlint 1.7.12: PASS
+- ShellCheck 0.12.0: No reported issues
+- Reliability workflow validation: Exit 0
+- Repository-wide workflow validation: Exit 0
+
+Pinned monitoring dependencies:
+- Prometheus 3.5.0: PASS
+- Alertmanager 0.28.1: PASS
+- Platform: linux/arm64
+
+Configuration validation:
+- Standalone Prometheus: PASS
+- Compose Prometheus: PASS
+- Recording rules: 24
+- Alert rules: 6
+- Alertmanager configuration: PASS
+- Alertmanager receivers: 3
+- Docker Compose configuration: PASS
+
+Notification routing:
+- Page receiver: PASS
+- Ticket receiver: PASS
+- Fallback receiver: PASS
+
+Prometheus behavioral validation:
+- Recording rule assertions: 8/8
+- Alert rule assertions: 42/42
+- Full-window assertions: 79/79
+- Total assertions: 129/129
+
+Full-window pinned-image execution:
+- Start: 2026-12-29T04:24:32Z
+- End: 2026-12-29T04:29:54Z
+- Duration: 322.14 seconds
+- Exit code: 0
+- Test file checksum: PASS
+
+Repository whitespace validation: PASS
+Running containers after validation: 0
+
+Limitations:
+- Summary transcribed from observed terminal output.
+- Full-window scenarios use synthetic time-series data.
+- Validation performed locally on ARM64.
+- GitHub-hosted CI execution remains pending.
+- Routing tests validate receiver selection, not delivery.
+- No AWS resources provisioned.

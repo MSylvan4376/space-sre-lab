@@ -7,7 +7,9 @@ A hands-on reliability engineering portfolio built around a simulated groundstat
 - **Application:** FastAPI telemetry service with Prometheus metrics, health checks and controlled fault injection.
 - **CI:** GitHub Actions runs Python and Prometheus tests, validates generated rules, and builds and publishes commit-SHA-tagged Docker images to GHCR through a separate build workflow.
 - **Kubernetes:** Validated CPU-based autoscaling on Docker Desktop Kubernetes, with replicas scaling from **3 → 5 → 8 → 3** and zero observed pod restarts.
-- **Reliability:** 24 generated recording rules, six multi-window burn-rate alerts, 42 alert behavioral assertions, and 14 passing Python tests.
+- **Reliability:** 24 generated recording rules, six multi-window burn-rate alerts, 129 passing Prometheus assertions, and 14 passing Python tests.
+- **Notification delivery:** Local Alertmanager integration with severity-based webhook routing and automatic application-driven recovery notifications.
+- **Controlled degradation:** Validated separate 2% availability and latency fault-injection experiments across 2,000 requests, with ticket-class notifications and no observed page notifications.
 - **AWS:** Modular Terraform configuration models a VPC, private subnets, IAM roles, EKS cluster and managed node group. This is a **plan-only design; no AWS cluster has been deployed or operated for this lab**.
 
 [Latest verified reliability CI run](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47291573857) · [Published container build](https://github.com/MSylvan4376/space-sre-lab/actions/runs/47287610802) · [Reliability evidence](evidence/slo-validation/README.md)
@@ -29,11 +31,13 @@ flowchart TD
   end
   D -->|Manual deployment| E
 
-  subgraph LOCAL_SLO["Validated separately: local Docker and Prometheus"]
+  subgraph LOCAL_SLO["Validated separately: local Docker Compose"]
     G[Groundstation API with controlled fault injection]
     H[Prometheus recording and alert rules]
     G -->|Request metrics| H
-    H --> I[Alert activation and recovery evidence]
+    H -->|Firing and resolved alerts| I[Alertmanager]
+    I -->|Page, ticket and fallback routes| M[Local webhook receiver]
+    M --> N[Structured JSON notification evidence]
   end
 
   subgraph AWS_MODEL["Modeled only: AWS Terraform, not deployed"]
@@ -46,7 +50,9 @@ flowchart TD
   H -.-> L[Grafana dashboard and Loki/Vector configuration assets]
 ```
 
-The dashed connection represents supporting observability configuration, not a verified end-to-end integration. External alert notification delivery and automated cluster deployment remain future work.
+The local Docker Compose stack validates end-to-end SLO alerting and severity-based notification delivery through a local webhook receiver. Page and ticket routes simulate notification urgency rather than external paging or ticketing services.
+
+The dashed connection represents supporting observability configuration, not a verified end-to-end integration. External notification services, cluster-wide monitoring integration, and automated cluster deployment remain future work.
 
 ## What this project demonstrates
 
@@ -101,7 +107,7 @@ Medium- and slow-burn alerts retained historical failures during the observed re
 - [Latency burn-rate samples](evidence/slo-validation/latency-burn-rate.json)
 - [Alert-state snapshot](evidence/slo-validation/alert-states.json)
 
-These results validate reliability mechanisms under controlled local conditions, not sustained 30-day SLO compliance or commercial production performance. No external alert notifications were verified.
+These results validate reliability mechanisms under controlled local conditions, not sustained 30-day SLO compliance or commercial production performance. Local Alertmanager webhook delivery was subsequently validated, including severity-based routing and automatic application-driven recovery notifications. External paging and ticketing services were not integrated.
 
 ## Service-level objectives
 
@@ -118,7 +124,7 @@ Alerts use multi-window, multi-burn-rate evaluation:
 | Page | 6x | 6h | 30m |
 | Ticket | 1x | 3d | 6h |
 
-Both windows must exceed their corresponding threshold before an alert enters the firing state. Severity labels describe the intended notification urgency; paging and ticket delivery are not yet implemented.
+Both windows must exceed their corresponding threshold before an alert enters the firing state. Severity labels route alerts through Alertmanager to local page and ticket webhook endpoints. These endpoints simulate operational urgency and do not create external pages or tickets.
 
 Health checks, metrics scraping and synthetic CPU load endpoints are excluded from SLO calculations. Periods without eligible traffic are treated as insufficient data.
 
@@ -133,6 +139,9 @@ The [SRE Reliability CI workflow](.github/workflows/reliability-ci.yml) checks:
 - 14 Python application instrumentation and fault-injection tests.
 - Reproducible generation of 24 Prometheus recording rules.
 - Generated alert tests containing 42 behavioral assertions across six alert definitions.
+- Eight recording-rule assertions and 79 synthetic full-window SLO assertions, for 129 Prometheus assertions in total.
+- Validated local Alertmanager configuration and severity-based page, ticket, and fallback routing.
+- Added a separate full-window GitHub Actions validation job alongside the main reliability-validation job.
 - Generated configuration drift.
 - Prometheus configuration syntax and recording/alert rule behavior.
 
@@ -185,6 +194,10 @@ These are manual deployment instructions, not a fully automated end-to-end setup
 
 ## Observability and operational documentation
 
+- [Local monitoring stack and notification setup](observability/README.md)
+- [Alertmanager and partial-degradation validation evidence](evidence/alertmanager-validation/README.md)
+- [Local Docker Compose stack](compose.yaml)
+
 - [Local Prometheus configuration](observability/prometheus/prometheus.yml) and [Kubernetes scrape configuration example](observability/prometheus-scrape-config.yaml)
 - [Grafana request, error and latency dashboard definition](observability/grafana/dashboards/groundstation-dashboard.json)
 - [Loki configuration example](observability/loki/loki-config.yaml) and [Vector configuration example](observability/vector/vector-config.yaml)
@@ -196,7 +209,9 @@ These are manual deployment instructions, not a fully automated end-to-end setup
 - [Deployment rollback runbook draft](runbooks/deployment-rollback.md)
 - [Post-incident review template](postmortems/PIR-template.md)
 
-The Prometheus reliability tests are implemented and validated locally. The checked-in Grafana and logging assets are configuration examples; a complete cluster-wide observability setup and rollback test remain unverified.
+The local Docker Compose stack includes Prometheus, Alertmanager, and a structured JSON webhook receiver. Controlled experiments validated page, ticket, and fallback routing, application-driven recovery notifications, and 2% partial degradation. Synthetic historical-window tests provide additional coverage.
+
+The checked-in Grafana and logging assets remain configuration examples. Cluster-wide monitoring integration, external notification delivery, and rollback validation are not yet complete.
 
 ## AWS infrastructure design
 
@@ -211,18 +226,21 @@ The Terraform network and EKS modules describe the intended AWS resources and mo
 | [groundstation-api/](groundstation-api/) | FastAPI code, Dockerfile and application tests |
 | [k8s/](k8s/) | Local Kubernetes workload manifests |
 | [infra/terraform/](infra/terraform/) | Plan-only AWS VPC and EKS infrastructure design |
-| [observability/](observability/) | Prometheus rules, tests, dashboard and logging configuration |
+| [observability/](observability/) | Prometheus rules, Alertmanager, local webhook receiver, tests, dashboard and logging configuration |
+| [compose.yaml](compose.yaml) | Local four-service monitoring and notification stack |
 | [slo/](slo/) | SLO definitions and alert strategy |
 | [runbooks/](runbooks/) | Operator guidance and validated local incident reports |
 | [postmortems/](postmortems/) | Post-incident review template |
 | [scripts/](scripts/) | Utility scripts and rule/test generation |
 | [.github/workflows/](.github/workflows/) | Reliability testing and container publishing |
 | [evidence/](evidence/) | Captured local reliability results |
+| [evidence/alertmanager-validation/](evidence/alertmanager-validation/) | Curated notification, partial-degradation, and full-window validation evidence |
 
 ## Next improvements (not yet completed)
 
-- Reproducible cluster-wide monitoring and Alertmanager notification delivery.
-- Integrated partial-degradation testing across all alert windows.
+- Integrate Prometheus and Alertmanager into the Kubernetes environment and validate external notification delivery.
+- Add clickable runbook URLs and reachability or missing-metric alert coverage.
+- Extend live reliability experiments and error-budget policy documentation.
 - Measured latency baselines and expanded dashboard evidence.
 - Container hardening and image security scanning.
 - Deployable AWS networking and a temporary EKS validation environment.

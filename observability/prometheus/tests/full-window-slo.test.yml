@@ -1,0 +1,538 @@
+# Integration tests for SLO recording and alert rules.
+# Historical traffic is simulated using synthetic counters.
+# These tests do not generate real HTTP requests.
+
+rule_files:
+  - ../rules/groundstation-slo-rules.yml
+  - ../rules/groundstation-alerts.yml
+
+evaluation_interval: 30s
+
+group_eval_order:
+  - groundstation-slo-recording
+  - groundstation-slo-alerting
+
+tests:
+  # Scenario 1: Full 72-hour healthy traffic history.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+100x8640'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x8640'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+100x8640'
+
+    promql_expr_test:
+      - expr: groundstation:availability_burn_rate:6h
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:availability_burn_rate:3d
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:3d'
+            value: 0
+
+      - expr: groundstation:latency_burn_rate:6h
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:latency_burn_rate:3d
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:3d'
+            value: 0
+
+    alert_rule_test:
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+  # Scenario 2: Healthy history dilutes temporary 2% availability degradation.
+  # 72h healthy traffic followed by 6h of controlled degradation.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+100x8640 864098+98x719'
+
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="503"}'
+        values: '0+0x8640 2+2x719'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x9360'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+100x9360'
+
+    promql_expr_test:
+      - expr: round(groundstation:availability_burn_rate:6h, 0.001)
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: groundstation:availability_burn_rate:3d > bool 0
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: groundstation:availability_burn_rate:3d < bool 1
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: groundstation:latency_burn_rate:6h
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:latency_burn_rate:3d
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:3d'
+            value: 0
+
+    alert_rule_test:
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+  # Scenario 3: Healthy history dilutes temporary 2% latency degradation.
+  # 72h healthy traffic followed by 6h of controlled degradation.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+100x9360'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x9360'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+100x8640 864098+98x719'
+
+    promql_expr_test:
+      - expr: round(groundstation:latency_burn_rate:6h, 0.001)
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: groundstation:latency_burn_rate:3d > bool 0
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: groundstation:latency_burn_rate:3d < bool 1
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: groundstation:availability_burn_rate:6h
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:availability_burn_rate:3d
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:3d'
+            value: 0
+
+    alert_rule_test:
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+  # Scenario 4: Sustained 2% availability degradation across full windows.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+98x8640'
+
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="503"}'
+        values: '0+2x8640'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x8640'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+100x8640'
+
+    promql_expr_test:
+      - expr: round(groundstation:availability_burn_rate:5m, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:availability_burn_rate:30m, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:availability_burn_rate:1h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:availability_burn_rate:6h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:availability_burn_rate:3d, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: groundstation:latency_burn_rate:6h
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:latency_burn_rate:3d
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:3d'
+            value: 0
+
+    alert_rule_test:
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: availability
+            exp_annotations:
+              summary: "Persistent availability error budget consumption"
+              description: "Availability burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/incident-response.md"
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
+
+  # Scenario 5: Sustained 2% latency degradation across full windows.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+100x8640'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x8640'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+98x8640'
+
+    promql_expr_test:
+      - expr: round(groundstation:latency_burn_rate:5m, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: round(groundstation:latency_burn_rate:30m, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: round(groundstation:latency_burn_rate:1h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: round(groundstation:latency_burn_rate:6h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: round(groundstation:latency_burn_rate:3d, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: groundstation:availability_burn_rate:6h
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:availability_burn_rate:3d
+        eval_time: 72h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:3d'
+            value: 0
+
+    alert_rule_test:
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: latency
+            exp_annotations:
+              summary: "Persistent latency error budget consumption"
+              description: "Latency burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/high-latency-groundstation.md"
+
+  # Scenario 6: Both slow-burn alerts clear after healthy recovery.
+  # 72h of simultaneous 2% degradation followed by 6h of healthy traffic.
+  - interval: 30s
+
+    input_series:
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="200"}'
+        values: '0+98x8640 846820+100x719'
+
+      - series: 'http_requests_total{service="groundstation-api",endpoint="/telemetry",method="GET",status="503"}'
+        values: '0+2x8640 17280+0x719'
+
+      - series: 'http_request_duration_seconds_count{service="groundstation-api",endpoint="/telemetry"}'
+        values: '0+100x9360'
+
+      - series: 'http_request_duration_seconds_bucket{service="groundstation-api",endpoint="/telemetry",le="0.75"}'
+        values: '0+98x8640 846820+100x719'
+
+    promql_expr_test:
+      - expr: round(groundstation:availability_burn_rate:6h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:availability_burn_rate:3d, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+      - expr: round(groundstation:latency_burn_rate:6h, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: round(groundstation:latency_burn_rate:3d, 0.001)
+        eval_time: 72h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+      - expr: groundstation:availability_burn_rate:6h
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:availability_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:latency_burn_rate:6h
+        eval_time: 78h
+        exp_samples:
+          - labels: 'groundstation:latency_burn_rate:6h'
+            value: 0
+
+      - expr: groundstation:availability_burn_rate:3d > bool 1
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: groundstation:latency_burn_rate:3d > bool 1
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+      - expr: sum(rate(http_requests_total{service="groundstation-api",endpoint="/telemetry"}[5m])) > bool 0
+        eval_time: 78h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+    alert_rule_test:
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: availability
+            exp_annotations:
+              summary: "Persistent availability error budget consumption"
+              description: "Availability burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/incident-response.md"
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 72h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: groundstation-api
+              slo: latency
+            exp_annotations:
+              summary: "Persistent latency error budget consumption"
+              description: "Latency burn rate exceeds 1x across both the 3d and 6h windows."
+              runbook: "runbooks/high-latency-groundstation.md"
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilityMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationAvailabilitySlowBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyFastBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencyMediumBurn
+        exp_alerts: []
+
+      - eval_time: 78h
+        alertname: GroundstationLatencySlowBurn
+        exp_alerts: []
